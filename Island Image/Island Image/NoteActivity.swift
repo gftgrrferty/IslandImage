@@ -23,7 +23,8 @@ class NoteActivityManager {
     }
     
     static func start(endDate: Date? = nil) throws {
-        endAll()
+        
+        let activities = Activity<NoteActivityAttributes>.activities
         
         let content = ActivityContent(
             state: createContentState(),
@@ -35,11 +36,16 @@ class NoteActivityManager {
             content: content,
             pushType: nil
         )
+        Task {
+            for activity in activities {
+                await activity.end(activity.content, dismissalPolicy: .immediate)
+            }
+        }
     }
     
     static func endAll() {
         let activities = Activity<NoteActivityAttributes>.activities
-        Task.detached(priority: .userInitiated) {
+        Task {
             for activity in activities {
                 await activity.end(activity.content, dismissalPolicy: .immediate)
             }
